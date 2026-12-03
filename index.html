@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Budget Buddy</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;800&display=swap">
+<style>
+:root{--bg:#eef2f6;--card:#fff;--tx:#14202e;--mu:#667487;--bd:#dde3ea;--in:#f2f5f8;--ac:#0b7a75;--acx:#fff;--ok:#16a34a;--wa:#d97706;--rd:#dc2626;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0d141c;--card:#161f2a;--tx:#e8eef5;--mu:#8fa0b4;--bd:#263344;--in:#1f2b39;--ac:#2dd4bf;--acx:#06201d;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0d141c;--card:#161f2a;--tx:#e8eef5;--mu:#8fa0b4;--bd:#263344;--in:#1f2b39;--ac:#2dd4bf;--acx:#06201d;color-scheme:dark}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--tx);font:15px/1.45 Figtree,system-ui,-apple-system,Segoe UI,sans-serif}
+.w{max-width:820px;margin:0 auto;padding:14px}
+header{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:12px}
+h1{margin:0;font-size:22px;font-weight:800;letter-spacing:-.02em}
+h2{font-size:16px;margin:0 0 10px}
+.mn{display:flex;align-items:center;gap:6px}.mn b{min-width:130px;text-align:center}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer;border:1px solid var(--bd);background:var(--card);border-radius:10px;padding:8px 12px}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--ac);outline-offset:1px}
+.pri{background:var(--ac);color:var(--acx);border-color:var(--ac);font-weight:600}
+input,select,textarea{background:var(--in);border:1px solid var(--bd);border-radius:10px;padding:9px 10px;min-width:0}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:14px;margin-bottom:12px}
+.row{display:flex;gap:8px;margin-bottom:8px;flex-wrap:wrap;align-items:center}
+.row>input,.row>select{flex:1 1 140px}
+#n{flex:3 1 200px}
+.ck{font-size:13px;color:var(--mu);display:flex;gap:5px;align-items:center}.ck input{flex:none}
+.mu{color:var(--mu);font-size:13px}
+nav{display:flex;gap:6px;margin-bottom:12px}nav button{flex:1}nav .on{background:var(--tx);color:var(--bg);border-color:var(--tx);font-weight:600}
+.g{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-bottom:12px}
+.k{background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:12px}
+.k small{color:var(--mu)}.k b{display:block;font-size:24px;font-weight:800;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.bn{background:color-mix(in srgb,var(--wa) 16%,var(--card));border:1px solid var(--wa);border-radius:12px;padding:10px 12px;margin-bottom:12px}
+.chip{display:inline-block;border-radius:99px;padding:3px 10px;margin:0 6px 6px 0;font-size:13px;font-weight:600}
+.chip.rd{background:color-mix(in srgb,var(--rd) 15%,var(--card));color:var(--rd)}
+.chip.wa{background:color-mix(in srgb,var(--wa) 15%,var(--card));color:var(--wa)}
+ul.ins{margin:0;padding-left:0;list-style:none}ul.ins li{padding:7px 0;border-bottom:1px solid var(--bd)}ul.ins li:last-child{border:0}
+.dn{display:flex;gap:18px;align-items:center;flex-wrap:wrap}
+.pie{width:140px;height:140px;border-radius:50%;flex:none;-webkit-mask:radial-gradient(circle 42px,transparent 98%,#000 100%);mask:radial-gradient(circle 42px,transparent 98%,#000 100%)}
+.lg{flex:1 1 200px;font-size:13px}.lg div{display:flex;justify-content:space-between;padding:2px 0}.lg i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px}
+.bars{display:flex;align-items:flex-end;gap:2px;height:90px}.bars div{flex:1;background:var(--ac);opacity:.55;border-radius:3px 3px 0 0;min-height:2px}.bars .t{opacity:1}
+.ax{display:flex;justify-content:space-between;font-size:11px;color:var(--mu)}
+.gh{display:flex;justify-content:space-between;font-weight:700;padding:8px 0 4px;border-bottom:1px solid var(--bd);margin-top:6px}
+.it{display:flex;gap:10px;align-items:center;padding:8px 0;border-bottom:1px solid var(--bd)}
+.it .e{font-size:20px;width:28px;text-align:center}.it .m{flex:1;min-width:0}.it .m div{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.it b{font-variant-numeric:tabular-nums}.it button{padding:3px 8px;border:0;background:none;color:var(--mu)}
+.br{padding:10px 0;border-bottom:1px solid var(--bd)}
+.br .t1{display:flex;gap:8px;align-items:center}.br .t1 span{flex:1}.br input{width:96px;flex:none}
+.pb{height:9px;background:var(--in);border-radius:99px;overflow:hidden;margin:7px 0 3px}.pb div{height:100%;border-radius:99px;background:var(--ok)}
+.br.wa .pb div{background:var(--wa)}.br.rd .pb div{background:var(--rd)}
+.br.rd{background:color-mix(in srgb,var(--rd) 7%,transparent);border-radius:10px;padding:10px 8px}
+.br.rd .st{color:var(--rd);font-weight:700}.br.wa .st{color:var(--wa);font-weight:700}
+.gn{color:var(--ok)}.rdc{color:var(--rd)}.g3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.g3 small{color:var(--mu)}.g3 b{display:block;font-size:clamp(16px,5vw,24px);font-weight:800;font-variant-numeric:tabular-nums}
+#toast{position:fixed;left:50%;bottom:calc(18px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--tx);color:var(--bg);padding:10px 16px;border-radius:12px;max-width:92vw;opacity:0;pointer-events:none;transition:opacity .25s;z-index:9}
+#toast.s{opacity:1}
+textarea{width:100%;min-height:80px;font-size:12px}
+</style></head><body>
+<div class="w">
+<header><h1>💰 Budget Buddy</h1><div class="mn"><button onclick="mv(-1)" aria-label="Previous month">‹</button><b id="mt"></b><button onclick="mv(1)" aria-label="Next month">›</button></div></header>
+<section class="card">
+<div class="row"><input id="a" type="number" inputmode="decimal" placeholder="Amount" min="0" step="0.01" aria-label="Amount"><input id="n" placeholder="What was it? e.g. Uber, Netflix, lunch" oninput="hintCat()" aria-label="Description"></div>
+<div class="row"><select id="ty" onchange="tyChg()" aria-label="Type"><option value="out">➖ Expense</option><option value="in">➕ Money in</option></select><select id="c" onchange="CM=1" aria-label="Category"></select><input id="d" type="date" aria-label="Date"><label class="ck"><input type="checkbox" id="rp">Repeat monthly</label><button id="go" class="pri" onclick="addExp()">Add expense</button></div>
+<div id="hint" class="mu">Type a description and the category is picked for you.</div>
+</section>
+<nav id="tabs"></nav>
+<main id="v"></main>
+</div>
+<div id="toast" role="status"></div>
+<script>
+const $=s=>document.querySelector(s);
+const CATS={Food:["🍽️","#f97316",0],Groceries:["🛒","#84cc16",0],Transport:["🚌","#3b82f6",0],Shopping:["🛍️","#ec4899",0],Rent:["🏠","#8b5cf6",1],"Credit Card":["💳","#ef4444",1],"Family Support":["👨‍👩‍👧","#14b8a6",1],Savings:["🏦","#22c55e",1],Subscriptions:["📺","#a855f7",1],Travel:["✈️","#06b6d4",0],Utilities:["💡","#eab308",1],Health:["🏥","#f43f5e",0],Entertainment:["🎬","#6366f1",0],Other:["📌","#64748b",0]};
+const KW={Food:["lunch","dinner","breakfast","coffee","restaurant","pizza","burger","cafe","swiggy","zomato","doordash","snack","takeout","uber eats"],Groceries:["grocery","groceries","walmart","publix","costco","milk","vegetables","bigbasket","aldi","supermarket","fruits"],Transport:["uber","lyft","metro","bus","fuel","gas","petrol","train","taxi","parking","toll","ola","cab"],Shopping:["amazon","clothes","shoes","mall","myntra","flipkart","shirt","target"],Subscriptions:["netflix","spotify","prime","youtube","icloud","hulu","subscription","chatgpt","disney"],Rent:["rent","landlord"],Travel:["flight","hotel","airbnb","trip","holiday","visa"],Health:["doctor","pharmacy","medicine","dentist","gym","hospital"],Utilities:["electricity","electric","water","internet","wifi","broadband","phone bill","recharge"],"Family Support":["mom","dad","family","parents","remittance","sister","brother"],Savings:["savings","sip","invest","deposit","401k","mutual"],"Credit Card":["credit card","card bill","amex","visa bill"],Entertainment:["movie","concert","game","netflix show","bar","party"]};
+const PAL=["#0ea5e9","#f59e0b","#10b981","#e11d48","#7c3aed","#0d9488"];
+let S;try{S=JSON.parse(localStorage.getItem("bb1"))}catch(e){}
+S=S||{cur:"$",income:0,budgets:{},exp:[],rec:[],learn:{},applied:{},custom:{},inc:[]};S.inc=S.inc||[];
+const save=()=>{try{localStorage.setItem("bb1",JSON.stringify(S))}catch(e){}};
+const pad=n=>String(n).padStart(2,"0"),uid=()=>Math.random().toString(36).slice(2,9);
+const today=()=>{const d=new Date();return d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate())};
+const allC=()=>({...CATS,...S.custom}),ic=c=>(allC()[c]||["📌"])[0],col=c=>(allC()[c]||[0,"#64748b"])[1],fixed=c=>(allC()[c]||[0,0,0])[2];
+const dim=ym=>new Date(+ym.slice(0,4),+ym.slice(5),0).getDate();
+const shift=(ym,n)=>{const d=new Date(+ym.slice(0,4),+ym.slice(5)-1+n,1);return d.getFullYear()+"-"+pad(d.getMonth()+1)};
+const fmt=n=>(n<0?"-":"")+S.cur+Math.round(Math.abs(n)).toLocaleString();
+const mname=ym=>new Date(+ym.slice(0,4),+ym.slice(5)-1,1).toLocaleDateString(undefined,{month:"long",year:"numeric"});
+const dname=d=>new Date(d+"T00:00:00").toLocaleDateString(undefined,{weekday:"short",month:"short",day:"numeric"});
+const wk=d=>{const x=new Date(d+"T00:00:00");x.setDate(x.getDate()-(x.getDay()+6)%7);return x.getFullYear()+"-"+pad(x.getMonth()+1)+"-"+pad(x.getDate())};
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+let YM=today().slice(0,7),TAB="dash",GRP="day",LF="",EDIT=null,CM=0;
+function toast(m){const t=$("#toast");t.textContent=m;t.className="s";clearTimeout(toast.h);toast.h=setTimeout(()=>t.className="",3800)}
+function stats(ym){const e=S.exp.filter(x=>x.d.slice(0,7)===ym),by={};let tot=0;e.forEach(x=>{by[x.c]=(by[x.c]||0)+x.a;tot+=x.a});return{e,by,tot}}
+function pace(ym){const t=today(),cy=t.slice(0,7),D=dim(ym);return{D,el:ym===cy?+t.slice(8):ym<cy?D:1,cur:ym===cy}}
+const st=(sp,cap)=>!cap?"":sp>cap?"rd":sp>=cap*.8?"wa":"ok";
+function applyRec(){const t=today(),cy=t.slice(0,7);S.rec.forEach(r=>{for(let ym=r.start;ym<=cy;ym=shift(ym,1)){const k=ym+r.id;if(S.applied[k])continue;const d=ym+"-"+pad(Math.min(r.day,dim(ym)));if(d>t)continue;S.applied[k]=1;(r.in?S.inc:S.exp).push(r.in?{id:uid(),d,a:r.a,s:r.c,n:r.n+" (auto)"}:{id:uid(),d,a:r.a,c:r.c,n:r.n+" (auto)"})}});save()}
+function guess(n){const w=n.toLowerCase().trim();if(!w)return null;const C=allC(),f=w.split(/\s+/)[0];if(S.learn[f]&&C[S.learn[f]])return S.learn[f];const tk=w.split(/[^a-z0-9]+/);for(const c in KW)if(C[c]&&KW[c].some(k=>k.includes(" ")?w.includes(k):tk.some(x=>x===k||(k.length>4&&x.startsWith(k)))))return c;return null}
+function hintCat(){if($("#ty").value==="in")return;const g=guess($("#n").value);if(g&&!CM){$("#c").value=g;$("#hint").textContent="Auto-picked "+ic(g)+" "+g+" — change it if that’s wrong."}}
+function fillCats(){const s=$("#c"),v=s.value,i=$("#ty").value==="in",L=i?["Salary","Gift","Refund","Bonus","Other income"]:Object.keys(allC());s.innerHTML=L.map(c=>`<option>${esc(c)}</option>`).join("");if(v&&L.includes(v))s.value=v;if(!$("#d").value)$("#d").value=today()}
+function addExp(){const a=parseFloat($("#a").value);if(!(a>0)){toast("Enter an amount first");return}
+ if($("#ty").value==="in"){addInc(a);return}
+ const d=$("#d").value||today(),c=$("#c").value,n=$("#n").value.trim(),ym=d.slice(0,7);
+ if(EDIT){S.exp=S.exp.filter(x=>x.id!==EDIT);EDIT=null;$("#go").textContent="Add expense"}
+ const before=stats(ym).by[c]||0;S.exp.push({id:uid(),d,a,c,n});
+ if(n)S.learn[n.toLowerCase().split(/\s+/)[0]]=c;
+ if($("#rp").checked)S.rec.push({id:uid(),c,a,day:+d.slice(8),n:n||c,start:shift(ym,1)});
+ save();const after=before+a,cap=+S.budgets[c]||0,x=st(after,cap);
+ toast(x==="rd"?`🔴 ${c} is over budget by ${fmt(after-cap)}`:x==="wa"?`🟠 ${c} is at ${Math.round(after/cap*100)}% of its budget`:`✅ Added ${fmt(a)} to ${c}`);
+ $("#a").value="";$("#n").value="";$("#rp").checked=false;CM=0;$("#hint").textContent="Saved. Add another any time.";YM=ym;render()}
+function del(id){S.exp=S.exp.filter(x=>x.id!==id);S.inc=S.inc.filter(x=>x.id!==id);save();render()}
+function addInc(a){const d=$("#d").value||today(),s=$("#c").value,n=$("#n").value.trim(),ym=d.slice(0,7);S.inc.push({id:uid(),d,a,s,n});if($("#rp").checked)S.rec.push({id:uid(),c:s,a,day:+d.slice(8),n:n||s,start:shift(ym,1),in:1});save();toast(`💰 Added ${fmt(a)} money in`);$("#a").value="";$("#n").value="";$("#rp").checked=false;YM=ym;render()}
+function tyChg(){CM=0;fillCats();const i=$("#ty").value==="in";$("#go").textContent=i?"Add money in":"Add expense";$("#hint").textContent=i?"Record salary, gifts or refunds. Tick “Repeat monthly” for a regular salary.":"Type a description and the category is picked for you."}
+function edit(id){const x=S.exp.find(y=>y.id===id);if(!x)return;EDIT=id;$("#ty").value="out";fillCats();$("#a").value=x.a;$("#n").value=x.n;$("#c").value=x.c;$("#d").value=x.d;CM=1;$("#go").textContent="Save changes";scrollTo(0,0)}
+function mv(n){YM=shift(YM,n);render()}
+function k(l,v,s){return`<div class="k"><small>${l}</small><b>${v}</b><small>${s||""}</small></div>`}
+function dash(){const{e,by,tot}=stats(YM),C=allC(),{D,el,cur}=pace(YM),t=today();
+ const caps=Object.values(S.budgets).reduce((s,v)=>s+(+v||0),0);
+ let p=0;for(const c in by)p+=fixed(c)?by[c]:by[c]/el*D;
+ const dl=cur?D-el+1:0;
+ let h=bal(tot);
+ if(cur&&!e.some(x=>x.d===t))h+=`<div class="bn">📝 Nothing logged for today yet. Add today’s expenses above so your budget stays accurate.</div>`;
+ const al=Object.keys(S.budgets).filter(c=>st(by[c]||0,+S.budgets[c])).map(c=>[c,st(by[c]||0,+S.budgets[c]),by[c]||0,+S.budgets[c]]).filter(x=>x[1]!=="ok");
+ if(al.length)h+=`<div>`+al.map(([c,s,sp,cap])=>`<span class="chip ${s}">${s==="rd"?"🔴":"🟠"} ${ic(c)} ${esc(c)} ${s==="rd"?"over by "+fmt(sp-cap):Math.round(sp/cap*100)+"% used"}</span>`).join("")+`</div>`;
+ h+=`<div class="g">`+k("Spent",fmt(tot),e.length+" expenses")+(caps?k("Budget left",`<span style="color:var(--${caps-tot<0?"rd":"ok"})">${fmt(caps-tot)}</span>`,"of "+fmt(caps)):"")+(cur&&caps?k("Safe to spend / day",fmt(Math.max(0,(caps-tot)/dl)),dl+" days left"):"")+k(cur?"Projected month-end":"Month total",fmt(cur?p:tot),S.income?"Income "+fmt(S.income):"Set income in Budgets")+`</div>`;
+ const I=[],pm=stats(shift(YM,-1));
+ if(pm.tot&&tot){const pt=pm.e.filter(x=>+x.d.slice(8)<=el).reduce((s,x)=>s+x.a,0);if(pt){const df=(tot-pt)/pt*100;I.push(`${df>0?"📈":"📉"} You’ve spent ${Math.abs(Math.round(df))}% ${df>0?"more":"less"} than at this point last month.`)}}
+ if(cur)for(const c in S.budgets){const cap=+S.budgets[c],sp=by[c]||0;if(!cap||fixed(c)||!sp||sp>cap)continue;const pc=sp/el*D;if(pc>cap)I.push(`⚠️ ${ic(c)} ${esc(c)}: at this pace you’ll hit your cap around day ${Math.ceil(cap/(sp/el))} (projected ${fmt(pc)} vs ${fmt(cap)}).`)}
+ if(tot){const top=Object.entries(by).sort((a,b)=>b[1]-a[1])[0];I.push(`🏆 ${ic(top[0])} ${esc(top[0])} is your biggest category: ${Math.round(top[1]/tot*100)}% of spending.`);
+  const big=e.reduce((m,x)=>x.a>m.a?x:m,e[0]);I.push(`💸 Biggest single expense: ${fmt(big.a)} on ${esc(big.n||big.c)} (${dname(big.d)}).`);
+  const dow=[0,0,0,0,0,0,0];e.forEach(x=>dow[new Date(x.d+"T00:00:00").getDay()]+=x.a);const mx=dow.indexOf(Math.max(...dow));I.push(`📅 You spend most on ${["Sundays","Mondays","Tuesdays","Wednesdays","Thursdays","Fridays","Saturdays"][mx]}.`);
+  const ds=new Set(e.map(x=>x.d)).size;if(el-ds>0)I.push(`🌿 ${el-ds} no-spend day${el-ds>1?"s":""} so far.`)}
+ if(S.income&&tot)I.push(`💵 You’ve used ${Math.round(tot/S.income*100)}% of your income${cur?`; on this pace you’ll finish with ${fmt(S.income-p)} left.`:`, leaving ${fmt(S.income-tot)}.`}`);
+ if(cur){const tw=S.exp.filter(x=>wk(x.d)===wk(t)).reduce((s,x)=>s+x.a,0),lw=S.exp.filter(x=>wk(x.d)===wk(shift2(t,-7))).reduce((s,x)=>s+x.a,0);I.push(`🗓️ This week: ${fmt(tw)} (last week: ${fmt(lw)}).`)}
+ h+=`<div class="card"><h2>Smart insights</h2>${I.length?`<ul class="ins">${I.map(i=>`<li>${i}</li>`).join("")}</ul>`:`<span class="mu">Add a few expenses and insights will show up here.</span>`}</div>`;
+ if(tot){let acc=0;const seg=Object.entries(by).sort((a,b)=>b[1]-a[1]);
+  const gr=seg.map(([c,v])=>{const s=acc/tot*100;acc+=v;return`${col(c)} ${s}% ${acc/tot*100}%`}).join(",");
+  h+=`<div class="card"><h2>Where the money went</h2><div class="dn"><div class="pie" style="background:conic-gradient(${gr})"></div><div class="lg">${seg.map(([c,v])=>`<div><span><i style="background:${col(c)}"></i>${ic(c)} ${esc(c)}</span><b>${fmt(v)}</b></div>`).join("")}</div></div></div>`;
+  const dd=Array(D).fill(0);e.forEach(x=>dd[+x.d.slice(8)-1]+=x.a);const m=Math.max(...dd);
+  h+=`<div class="card"><h2>Day by day</h2><div class="bars">${dd.map((v,i)=>`<div class="${cur&&i+1===el?"t":""}" style="height:${v/m*100}%" title="Day ${i+1}: ${fmt(v)}"></div>`).join("")}</div><div class="ax"><span>1</span><span>${Math.ceil(D/2)}</span><span>${D}</span></div></div>`}
+ return h}
+function bal(out){const inn=S.inc.filter(x=>x.d.slice(0,7)===YM).reduce((s,x)=>s+x.a,0),r=inn-out,p=inn?Math.min(100,out/inn*100):0;
+ return`<div class="card"><div class="g3"><div><small>Money in</small><b class="gn">+${fmt(inn)}</b></div><div><small>Money out</small><b class="rdc">−${fmt(out)}</b></div><div><small>Remaining</small><b class="${r<0?"rdc":"gn"}">${fmt(r)}</b></div></div>${inn?`<div class="pb" style="margin-top:12px;background:color-mix(in srgb,var(--ok) 55%,var(--card))"><div style="width:${p}%;background:var(--rd)"></div></div><small class="mu">${Math.round(out/inn*100)}% of this month’s money in has been spent (red). The green part is what’s left.</small>`:`<div class="mu" style="margin-top:8px">Switch the form above to “Money in” to record salary, gifts or refunds.</div>`}</div>`}
+function shift2(d,n){const x=new Date(d+"T00:00:00");x.setDate(x.getDate()+n);return x.getFullYear()+"-"+pad(x.getMonth()+1)+"-"+pad(x.getDate())}
+function log(){const{e}=stats(YM),C=allC();let l=e.filter(x=>!LF||x.c===LF).concat(LF?[]:S.inc.filter(x=>x.d.slice(0,7)===YM).map(x=>({...x,c:x.s,in:1}))).sort((a,b)=>b.d.localeCompare(a.d));
+ let h=`<div class="row"><select onchange="GRP=this.value;render()" aria-label="Group by"><option value="day"${GRP=="day"?" selected":""}>Group by day</option><option value="week"${GRP=="week"?" selected":""}>Group by week</option></select><select onchange="LF=this.value;render()" aria-label="Filter category"><option value="">All categories</option>${Object.keys(C).map(c=>`<option${LF===c?" selected":""}>${esc(c)}</option>`).join("")}</select></div>`;
+ if(!l.length)return h+`<div class="card mu">No expenses in ${mname(YM)} yet. Use the form above to add your first one.</div>`;
+ const gs={};l.forEach(x=>{const key=GRP==="day"?x.d:wk(x.d);(gs[key]=gs[key]||[]).push(x)});
+ h+=`<div class="card">`+Object.keys(gs).sort().reverse().map(key=>{const it=gs[key],sum=it.filter(x=>!x.in).reduce((s,x)=>s+x.a,0),inn=it.filter(x=>x.in).reduce((s,x)=>s+x.a,0);
+  return`<div class="gh"><span>${GRP==="day"?dname(key):"Week of "+dname(key)}</span><span>${inn?`<span class="gn">+${fmt(inn)}</span> `:""}${sum?`<span class="rdc">−${fmt(sum)}</span>`:""}</span></div>`+it.map(x=>`<div class="it"><span class="e">${x.in?"💰":ic(x.c)}</span><div class="m"><div>${esc(x.n||x.c)}</div><small class="mu">${esc(x.c)}${GRP==="week"?" · "+dname(x.d):""}</small></div><b class="${x.in?"gn":"rdc"}">${x.in?"+":"−"}${fmt(x.a)}</b>${x.in?"":`<button onclick="edit('${x.id}')" aria-label="Edit">✎</button>`}<button onclick="del('${x.id}')" aria-label="Delete">✕</button></div>`).join("")}).join("")+`</div>`;
+ return h}
+function setCap(i,v){const c=CL[i];if(+v>0)S.budgets[c]=+v;else delete S.budgets[c];save();render()}
+function setInc(v){S.income=+v||0;save();render()}
+function suggestBudgets(){const h=[1,2,3].map(i=>stats(shift(YM,-i))).filter(s=>s.tot>0),C=allC();
+ if(h.length){for(const c in C){const a=h.reduce((s,x)=>s+(x.by[c]||0),0)/h.length;if(a>0)S.budgets[c]=Math.max(1,Math.round(a/10)*10)}toast(`Budgets set from your last ${h.length} month average`)}
+ else if(S.income){const P={Rent:30,Groceries:10,Food:8,Transport:7,Shopping:6,Utilities:5,Subscriptions:3,Travel:5,Entertainment:4,Health:4,"Family Support":5,Savings:10};for(const c in P)S.budgets[c]=Math.round(S.income*P[c]/100);toast("Starter budgets set from your income. Adjust freely.")}
+ else{toast("Enter your monthly income first, or log a month of expenses");return}
+ save();render()}
+function addCat(){const n=$("#cn").value.replace(/[<>"'&]/g,"").trim();if(!n||allC()[n])return;S.custom[n]=[$("#ce").value||"🔖",PAL[Object.keys(S.custom).length%PAL.length],0];save();render()}
+function delRec(id){S.rec=S.rec.filter(r=>r.id!==id);save();render()}
+let CL=[];
+function bud(){const{by}=stats(YM),C=allC();CL=Object.keys(C);
+ let h=`<div class="card"><div class="row"><label class="mu">Expected monthly income (for suggestions)</label><input type="number" value="${S.income||""}" placeholder="0" onchange="setInc(this.value)" aria-label="Monthly income"><select onchange="S.cur=this.value;save();render()" aria-label="Currency">${["$","₹","€","£","¥"].map(c=>`<option${S.cur===c?" selected":""}>${c}</option>`).join("")}</select><button onclick="suggestBudgets()">✨ Suggest budgets</button></div><div class="mu">Set a monthly cap per category. Bars turn amber at 80% and red when you go over.</div></div><div class="card"><h2>Caps for ${mname(YM)}</h2>`;
+ h+=CL.map((c,i)=>{const cap=+S.budgets[c]||0,sp=by[c]||0,s=st(sp,cap),pc=Math.min(100,cap?sp/cap*100:0);
+  return`<div class="br ${s}"><div class="t1"><span>${ic(c)} ${esc(c)}${fixed(c)?' <small class="mu">fixed</small>':""}</span><input type="number" min="0" value="${cap||""}" placeholder="No cap" onchange="setCap(${i},this.value)" aria-label="${esc(c)} cap"></div>${cap?`<div class="pb"><div style="width:${pc}%"></div></div><small><span class="st">${s==="rd"?"Over by "+fmt(sp-cap):s==="wa"?"Close to the limit":"On track"}</span> · ${fmt(sp)} of ${fmt(cap)}</small>`:`<small class="mu">${fmt(sp)} spent</small>`}</div>`}).join("")+`</div>`;
+ h+=`<div class="card"><h2>Add your own category</h2><div class="row"><input id="ce" placeholder="Emoji" style="max-width:90px" aria-label="Emoji"><input id="cn" placeholder="Name, e.g. Pets" aria-label="Category name"><button onclick="addCat()">Add category</button></div></div>`;
+ h+=`<div class="card"><h2>Monthly auto-added bills</h2>${S.rec.length?S.rec.map(r=>`<div class="it"><span class="e">${ic(r.c)}</span><div class="m"><div>${esc(r.n)}</div><small class="mu">${esc(r.c)} · day ${r.day} each month</small></div><b>${fmt(r.a)}</b><button onclick="delRec('${r.id}')" aria-label="Remove">✕</button></div>`).join(""):`<span class="mu">Tick “Repeat monthly” when you add rent, subscriptions or family support. They’ll be logged for you every month.</span>`}</div>`;
+ h+=`<div class="card"><h2>Backup and restore</h2><p class="mu" style="margin-top:0">Your data lives in this browser only. Copy a backup now and then.</p><div class="row"><button onclick="bk('json')">Backup</button><button onclick="bk('csv')">Export CSV</button><button onclick="rs()">Restore from box</button></div><textarea id="io" placeholder="Backup or CSV appears here. Paste a backup here to restore."></textarea></div>`;
+ return h}
+function bk(t){const v=t==="json"?JSON.stringify(S):"date,category,note,amount\n"+S.exp.slice().sort((a,b)=>a.d.localeCompare(b.d)).map(x=>[x.d,x.c,'"'+(x.n||"").replace(/"/g,'""')+'"',x.a].join(",")).join("\n");$("#io").value=v;try{navigator.clipboard.writeText(v).then(()=>toast("Copied to clipboard"),()=>toast("Select the text and copy it"))}catch(e){toast("Select the text and copy it")}}
+function rs(){try{const o=JSON.parse($("#io").value);if(!o||!Array.isArray(o.exp))throw 0;o.inc=o.inc||[];S=o;save();toast("Backup restored");render()}catch(e){toast("That doesn’t look like a Budget Buddy backup")}}
+function render(){applyRec();$("#mt").textContent=mname(YM);fillCats();
+ $("#tabs").innerHTML=[["dash","📊 Overview"],["log","🧾 Daily log"],["bud","🎯 Budgets"]].map(([k,l])=>`<button class="${TAB===k?"on":""}" onclick="TAB='${k}';render()">${l}</button>`).join("");
+ $("#v").innerHTML=TAB==="dash"?dash():TAB==="log"?log():bud()}
+document.addEventListener("keydown",e=>{if(e.key==="Enter"&&(e.target.id==="a"||e.target.id==="n"))addExp()});
+render();
+</script></body></html>
