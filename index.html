@@ -50,6 +50,7 @@ ul.ins{margin:0;padding-left:0;list-style:none}ul.ins li{padding:7px 0;border-bo
 .br.wa .pb div{background:var(--wa)}.br.rd .pb div{background:var(--rd)}
 .br.rd{background:color-mix(in srgb,var(--rd) 7%,transparent);border-radius:10px;padding:10px 8px}
 .br.rd .st{color:var(--rd);font-weight:700}.br.wa .st{color:var(--wa);font-weight:700}
+#lk{position:fixed;inset:0;z-index:20;background:var(--bg);display:none;align-items:center;justify-content:center;flex-direction:column;gap:14px;padding:20px;text-align:center}#lk.on{display:flex}#dots{display:flex;gap:10px;height:16px}#dots i{width:14px;height:14px;border-radius:50%;border:2px solid var(--ac)}#dots i.f{background:var(--ac)}.pad{display:grid;grid-template-columns:repeat(3,72px);gap:10px}.pad button{height:56px;font-size:20px;font-weight:600}body.L .w{display:none}.btn{display:inline-block;text-decoration:none;border:1px solid var(--bd);border-radius:10px;padding:8px 12px;background:var(--card);color:var(--tx)}
 .gn{color:var(--ok)}.rdc{color:var(--rd)}.g3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.g3 small{color:var(--mu)}.g3 b{display:block;font-size:clamp(16px,5vw,24px);font-weight:800;font-variant-numeric:tabular-nums}
 #toast{position:fixed;left:50%;bottom:calc(18px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--tx);color:var(--bg);padding:10px 16px;border-radius:12px;max-width:92vw;opacity:0;pointer-events:none;transition:opacity .25s;z-index:9}
 #toast.s{opacity:1}
@@ -65,6 +66,7 @@ textarea{width:100%;min-height:80px;font-size:12px}
 <nav id="tabs"></nav>
 <main id="v"></main>
 </div>
+<div id="lk" role="dialog" aria-label="Locked"><h1>🔒 Budget Buddy</h1><div id="lm" class="mu">Enter your PIN</div><div id="dots"></div><div class="pad" id="pad"></div><button id="fg" onclick="forgot()" style="border:0;background:none;color:var(--mu)">Forgot PIN?</button></div>
 <div id="toast" role="status"></div>
 <script>
 const $=s=>document.querySelector(s);
@@ -72,7 +74,7 @@ const CATS={Food:["🍽️","#f97316",0],Groceries:["🛒","#84cc16",0],Transpor
 const KW={Food:["lunch","dinner","breakfast","coffee","restaurant","pizza","burger","cafe","swiggy","zomato","doordash","snack","takeout","uber eats"],Groceries:["grocery","groceries","walmart","publix","costco","milk","vegetables","bigbasket","aldi","supermarket","fruits"],Transport:["uber","lyft","metro","bus","fuel","gas","petrol","train","taxi","parking","toll","ola","cab"],Shopping:["amazon","clothes","shoes","mall","myntra","flipkart","shirt","target"],Subscriptions:["netflix","spotify","prime","youtube","icloud","hulu","subscription","chatgpt","disney"],Rent:["rent","landlord"],Travel:["flight","hotel","airbnb","trip","holiday","visa"],Health:["doctor","pharmacy","medicine","dentist","gym","hospital"],Utilities:["electricity","electric","water","internet","wifi","broadband","phone bill","recharge"],"Family Support":["mom","dad","family","parents","remittance","sister","brother"],Savings:["savings","sip","invest","deposit","401k","mutual"],"Credit Card":["credit card","card bill","amex","visa bill"],Entertainment:["movie","concert","game","netflix show","bar","party"]};
 const PAL=["#0ea5e9","#f59e0b","#10b981","#e11d48","#7c3aed","#0d9488"];
 let S;try{S=JSON.parse(localStorage.getItem("bb1"))}catch(e){}
-S=S||{cur:"$",income:0,budgets:{},exp:[],rec:[],learn:{},applied:{},custom:{},inc:[]};S.inc=S.inc||[];
+S=S||{cur:"$",income:0,budgets:{},exp:[],rec:[],learn:{},applied:{},custom:{},inc:[]};S.inc=S.inc||[];S.rem=S.rem||{on:1,time:"20:00",wday:0,notif:0};
 const save=()=>{try{localStorage.setItem("bb1",JSON.stringify(S))}catch(e){}};
 const pad=n=>String(n).padStart(2,"0"),uid=()=>Math.random().toString(36).slice(2,9);
 const today=()=>{const d=new Date();return d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate())};
@@ -113,7 +115,7 @@ function dash(){const{e,by,tot}=stats(YM),C=allC(),{D,el,cur}=pace(YM),t=today()
  const caps=Object.values(S.budgets).reduce((s,v)=>s+(+v||0),0);
  let p=0;for(const c in by)p+=fixed(c)?by[c]:by[c]/el*D;
  const dl=cur?D-el+1:0;
- let h=bal(tot);
+ let h=bal(tot)+nudges();
  if(cur&&!e.some(x=>x.d===t))h+=`<div class="bn">📝 Nothing logged for today yet. Add today’s expenses above so your budget stays accurate.</div>`;
  const al=Object.keys(S.budgets).filter(c=>st(by[c]||0,+S.budgets[c])).map(c=>[c,st(by[c]||0,+S.budgets[c]),by[c]||0,+S.budgets[c]]).filter(x=>x[1]!=="ok");
  if(al.length)h+=`<div>`+al.map(([c,s,sp,cap])=>`<span class="chip ${s}">${s==="rd"?"🔴":"🟠"} ${ic(c)} ${esc(c)} ${s==="rd"?"over by "+fmt(sp-cap):Math.round(sp/cap*100)+"% used"}</span>`).join("")+`</div>`;
@@ -160,13 +162,59 @@ function bud(){const{by}=stats(YM),C=allC();CL=Object.keys(C);
   return`<div class="br ${s}"><div class="t1"><span>${ic(c)} ${esc(c)}${fixed(c)?' <small class="mu">fixed</small>':""}</span><input type="number" min="0" value="${cap||""}" placeholder="No cap" onchange="setCap(${i},this.value)" aria-label="${esc(c)} cap"></div>${cap?`<div class="pb"><div style="width:${pc}%"></div></div><small><span class="st">${s==="rd"?"Over by "+fmt(sp-cap):s==="wa"?"Close to the limit":"On track"}</span> · ${fmt(sp)} of ${fmt(cap)}</small>`:`<small class="mu">${fmt(sp)} spent</small>`}</div>`}).join("")+`</div>`;
  h+=`<div class="card"><h2>Add your own category</h2><div class="row"><input id="ce" placeholder="Emoji" style="max-width:90px" aria-label="Emoji"><input id="cn" placeholder="Name, e.g. Pets" aria-label="Category name"><button onclick="addCat()">Add category</button></div></div>`;
  h+=`<div class="card"><h2>Monthly auto-added bills</h2>${S.rec.length?S.rec.map(r=>`<div class="it"><span class="e">${ic(r.c)}</span><div class="m"><div>${esc(r.n)}</div><small class="mu">${esc(r.c)} · day ${r.day} each month</small></div><b>${fmt(r.a)}</b><button onclick="delRec('${r.id}')" aria-label="Remove">✕</button></div>`).join(""):`<span class="mu">Tick “Repeat monthly” when you add rent, subscriptions or family support. They’ll be logged for you every month.</span>`}</div>`;
- h+=`<div class="card"><h2>Backup and restore</h2><p class="mu" style="margin-top:0">Your data lives in this browser only. Copy a backup now and then.</p><div class="row"><button onclick="bk('json')">Backup</button><button onclick="bk('csv')">Export CSV</button><button onclick="rs()">Restore from box</button></div><textarea id="io" placeholder="Backup or CSV appears here. Paste a backup here to restore."></textarea></div>`;
+ h+=`<div class="card"><h2>🔒 PIN lock</h2><p class="mu" style="margin-top:0">${S.pin?"PIN is on. The app locks when you reopen it or leave it for a minute.":"Ask for a PIN whenever the app opens."} It keeps out people who pick up your phone, but it doesn’t encrypt your data.</p><div class="row">${S.pin?'<input id="p0" type="password" inputmode="numeric" maxlength="6" placeholder="Current PIN" autocomplete="off">':""}<input id="p1" type="password" inputmode="numeric" maxlength="6" placeholder="New PIN (4–6 digits)" autocomplete="off"><input id="p2" type="password" inputmode="numeric" maxlength="6" placeholder="Repeat new PIN" autocomplete="off"></div><div class="row"><button class="pri" onclick="setPin()">${S.pin?"Change PIN":"Set PIN"}</button>${S.pin?'<button onclick="lockNow()">Lock now</button><button onclick="rmPin()">Remove PIN</button>':""}</div></div>`;
+ h+=`<div class="card"><h2>⏰ Reminders</h2><div class="row"><label class="ck"><input type="checkbox" ${S.rem.on?"checked":""} onchange="setRem('on',this.checked?1:0)">Nudge me in the app to log today’s expenses</label></div><div class="row"><label class="mu">Remind me at</label><input type="time" value="${S.rem.time}" onchange="setRem('time',this.value)"><label class="mu">Weekly review on</label><select onchange="setRem('wday',+this.value)">${["Sunday","Monday","Tuesday","Wednesday","Thursday","Friday","Saturday"].map((d,i)=>`<option value="${i}"${S.rem.wday===i?" selected":""}>${d}</option>`).join("")}</select></div><div class="row"><button onclick="notifOn()">${S.rem.notif?"✅ Notifications on (while the app is open)":"🔔 Notify me while the app is open"}</button><a class="btn" href="${calLink().replace(/&/g,"&amp;")}" target="_blank" rel="noopener">📅 Add daily reminder to Google Calendar</a></div><p class="mu" style="margin-bottom:0">A website can’t send notifications when it’s fully closed. For a reminder that always arrives, use the calendar button, or set a repeating reminder in your phone’s Reminders or Clock app.</p></div>`;
+ h+=`<div class="card"><h2>Backup and restore</h2><p class="mu" style="margin-top:0">Last backup: <b id="lb">${bAge()}</b>. Your data lives only on this device, so keep a backup file somewhere safe (Files, email, a cloud drive).</p><div class="row"><button class="pri" onclick="bk('file')">⬇ Download backup</button><button onclick="bk('share')">📤 Share backup</button><button onclick="bk('json')">📋 Copy</button><button onclick="bk('csv')">Export CSV</button></div><div class="row"><label class="mu">Restore from file</label><input type="file" accept=".json,application/json" onchange="rf(this)"></div><textarea id="io" placeholder="Or paste a backup here, then choose Replace or Merge."></textarea><div class="row"><button onclick="rs(0)">Restore: replace all</button><button onclick="rs(1)">Restore: merge, keep both</button></div><h2 style="margin-top:14px">Automatic safety copies</h2>${snapList()}</div>`;
  return h}
-function bk(t){const v=t==="json"?JSON.stringify(S):"date,category,note,amount\n"+S.exp.slice().sort((a,b)=>a.d.localeCompare(b.d)).map(x=>[x.d,x.c,'"'+(x.n||"").replace(/"/g,'""')+'"',x.a].join(",")).join("\n");$("#io").value=v;try{navigator.clipboard.writeText(v).then(()=>toast("Copied to clipboard"),()=>toast("Select the text and copy it"))}catch(e){toast("Select the text and copy it")}}
-function rs(){try{const o=JSON.parse($("#io").value);if(!o||!Array.isArray(o.exp))throw 0;o.inc=o.inc||[];S=o;save();toast("Backup restored");render()}catch(e){toast("That doesn’t look like a Budget Buddy backup")}}
+function bdata(){const o=JSON.parse(JSON.stringify(S));delete o.pin;o.v=2;o.at=new Date().toISOString();return JSON.stringify(o)}
+function csv(){return"date,type,category,note,amount\n"+[...S.exp.map(x=>({...x,t:"expense"})),...S.inc.map(x=>({...x,t:"income",c:x.s}))].sort((a,b)=>a.d.localeCompare(b.d)).map(x=>[x.d,x.t,x.c,'"'+(x.n||"").replace(/"/g,'""')+'"',x.a].join(",")).join("\n")}
+function bAge(){if(!S.lastBackup)return"never";const d=Math.floor((Date.now()-S.lastBackup)/864e5);return d<1?"today":d+" day"+(d>1?"s":"")+" ago"}
+async function bk(t){const j=t!=="csv",v=j?bdata():csv(),nm="budget-buddy-"+today()+(j?".json":".csv");$("#io").value=v;
+ const done=()=>{if(j){S.lastBackup=Date.now();save();const e=$("#lb");if(e)e.textContent=bAge()}};
+ if(t==="share"){try{const f=new File([v],nm,{type:j?"application/json":"text/csv"});if(navigator.canShare&&navigator.canShare({files:[f]}))await navigator.share({files:[f],title:"Budget Buddy backup"});else if(navigator.share)await navigator.share({title:"Budget Buddy backup",text:v});else throw 0;done();toast("Backup shared")}catch(e){toast("Sharing isn’t available here. Use Download or Copy.")}return}
+ if(t==="file"||t==="csv"){try{const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([v],{type:"text/plain"}));a.download=nm;document.body.appendChild(a);a.click();a.remove();done();toast("Saving "+nm+". If nothing downloads, copy the text from the box.")}catch(e){toast("Download didn’t work. Copy the text from the box.")}}
+ else{try{await navigator.clipboard.writeText(v);done();toast("Backup copied. Paste it into a note or email.")}catch(e){toast("Select the text in the box and copy it.")}}}
+function parseB(t){const o=JSON.parse(t);if(!o||!Array.isArray(o.exp))throw 0;o.inc=o.inc||[];o.rec=o.rec||[];return o}
+function snap(w){try{const a=JSON.parse(localStorage.getItem("bb1s")||"[]");a.unshift({t:Date.now(),w,n:S.exp.length+S.inc.length,d:bdata()});localStorage.setItem("bb1s",JSON.stringify(a.slice(0,5)))}catch(e){}}
+function autoSnap(){if(S.lastSnap!==today()&&S.exp.length+S.inc.length>0){snap("Automatic daily copy");S.lastSnap=today();save()}}
+function snapList(){let a=[];try{a=JSON.parse(localStorage.getItem("bb1s")||"[]")}catch(e){}if(!a.length)return'<span class="mu">Safety copies appear once you have entries. They protect against mistakes, not against clearing browser data.</span>';return a.map((s,i)=>`<div class="it"><div class="m"><div>${new Date(s.t).toLocaleString()}</div><small class="mu">${esc(s.w)} · ${s.n} entries</small></div><button onclick="rsSnap(${i})">Restore</button></div>`).join("")}
+function rsSnap(i){try{rs(0,JSON.parse(localStorage.getItem("bb1s"))[i].d)}catch(e){toast("Couldn’t read that copy")}}
+function rf(el){const f=el.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{$("#io").value=r.result;toast("File loaded. Now choose Replace or Merge.")};r.readAsText(f)}
+function rs(m,txt){try{const o=parseB(txt||$("#io").value);snap("Before a restore");
+ if(m){const ids=new Set([...S.exp,...S.inc,...S.rec].map(x=>x.id));["exp","inc","rec"].forEach(k=>o[k].forEach(x=>{if(!ids.has(x.id))S[k].push(x)}));Object.assign(S.applied,o.applied||{});Object.assign(S.learn,o.learn||{});Object.assign(S.custom,o.custom||{});for(const c in o.budgets||{})if(!(c in S.budgets))S.budgets[c]=o.budgets[c]}
+ else{const pin=S.pin,rem=S.rem;S=o;S.pin=pin;S.rem=S.rem||rem;S.cur=S.cur||"$";S.budgets=S.budgets||{};S.learn=S.learn||{};S.applied=S.applied||{};S.custom=S.custom||{}}
+ save();toast(m?"Merged. Nothing was deleted.":"Backup restored");render()}catch(e){toast("That doesn’t look like a Budget Buddy backup")}}
 function render(){applyRec();$("#mt").textContent=mname(YM);fillCats();
  $("#tabs").innerHTML=[["dash","📊 Overview"],["log","🧾 Daily log"],["bud","🎯 Budgets"]].map(([k,l])=>`<button class="${TAB===k?"on":""}" onclick="TAB='${k}';render()">${l}</button>`).join("");
  $("#v").innerHTML=TAB==="dash"?dash():TAB==="log"?log():bud()}
+let PIN="",FAIL=0,LOCKED=false,LOCKUNTIL=0,HID=0;
+async function hs(p,salt){try{const b=await crypto.subtle.digest("SHA-256",new TextEncoder().encode(salt+p));return[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,"0")).join("")}catch(e){let h=5381;for(const ch of salt+p)h=(h*33^ch.charCodeAt(0))>>>0;return"f"+h}}
+function buildPad(){$("#pad").innerHTML=[1,2,3,4,5,6,7,8,9,"",0,"x"].map(k=>k===""?"<span></span>":`<button onclick="pk('${k}')" aria-label="${k==="x"?"Delete":k}">${k==="x"?"⌫":k}</button>`).join("")}
+function dots(){$("#dots").innerHTML=Array.from({length:S.pin?S.pin.len:4},(_,i)=>`<i class="${i<PIN.length?"f":""}"></i>`).join("")}
+function lockNow(){if(!S.pin)return;LOCKED=true;PIN="";document.body.classList.add("L");$("#lk").classList.add("on");$("#lm").textContent="Enter your PIN";dots()}
+async function pk(k){if(!LOCKED||!S.pin)return;if(Date.now()<LOCKUNTIL){$("#lm").textContent="Please wait a few seconds";return}
+ if(k==="x")PIN=PIN.slice(0,-1);else if(PIN.length<S.pin.len)PIN+=k;dots();
+ if(PIN.length===S.pin.len){const ok=await hs(PIN,S.pin.salt)===S.pin.hash;PIN="";if(ok){LOCKED=false;FAIL=0;document.body.classList.remove("L");$("#lk").classList.remove("on");render()}else{FAIL++;$("#lm").textContent="Wrong PIN. Try again.";if(FAIL>=5){LOCKUNTIL=Date.now()+30000;FAIL=0;$("#lm").textContent="Too many tries. Wait 30 seconds."}setTimeout(dots,250)}}}
+async function setPin(){const cur=$("#p0")?$("#p0").value:"",n=$("#p1").value,c=$("#p2").value;
+ if(S.pin&&await hs(cur,S.pin.salt)!==S.pin.hash){toast("Current PIN is wrong");return}
+ if(!/^\d{4,6}$/.test(n)){toast("Use 4 to 6 digits");return}
+ if(n!==c){toast("The two PINs don’t match");return}
+ const salt=uid()+uid();S.pin={salt,hash:await hs(n,salt),len:n.length};save();toast("🔒 PIN saved");render()}
+async function rmPin(){if(!S.pin)return;if(await hs($("#p0").value,S.pin.salt)!==S.pin.hash){toast("Enter your current PIN to remove it");return}S.pin=null;save();toast("PIN removed");render()}
+function forgot(){const b=$("#fg");if(b.dataset.s!=="1"){b.dataset.s="1";b.textContent="This erases ALL data on this device. Tap again to confirm";return}
+ S.exp=[];S.inc=[];S.rec=[];S.budgets={};S.learn={};S.applied={};S.custom={};S.pin=null;S.lastBackup=0;try{localStorage.removeItem("bb1s")}catch(e){}save();LOCKED=false;document.body.classList.remove("L");$("#lk").classList.remove("on");b.dataset.s="";b.textContent="Forgot PIN?";render();toast("Data erased. Restore from your backup file if you have one.")}
+document.addEventListener("keydown",e=>{if(LOCKED){if(/^\d$/.test(e.key))pk(e.key);else if(e.key==="Backspace")pk("x")}});
+document.addEventListener("visibilitychange",()=>{if(document.hidden)HID=Date.now();else if(S.pin&&HID&&Date.now()-HID>60000)lockNow()});
+function setRem(k,v){S.rem[k]=v;save();render()}
+function notifOn(){if(!("Notification" in window)){toast("This browser doesn’t support notifications");return}Notification.requestPermission().then(p=>{S.rem.notif=p==="granted"?1:0;save();toast(p==="granted"?"Notifications on while the app is open":"Notifications are blocked in your browser settings");render()})}
+setInterval(()=>{const r=S.rem;if(!r.on||!r.notif||!("Notification" in window)||Notification.permission!=="granted")return;const n=new Date(),t=today(),hm=pad(n.getHours())+":"+pad(n.getMinutes());if(hm>=r.time&&r.nt!==t&&!S.exp.some(x=>x.d===t)){r.nt=t;save();try{new Notification("Budget Buddy",{body:"Log today’s expenses. It only takes a minute."})}catch(e){}}},60000);
+function calLink(){const t=today().replace(/-/g,""),tm=(S.rem.time||"20:00").replace(":","")+"00",e=new Date(today()+"T"+(S.rem.time||"20:00")+":00");e.setMinutes(e.getMinutes()+15);const et=pad(e.getHours())+pad(e.getMinutes())+"00";let u="";try{u=location.href}catch(x){}return"https://calendar.google.com/calendar/render?action=TEMPLATE&text="+encodeURIComponent("Log today’s expenses")+"&details="+encodeURIComponent("Open Budget Buddy: "+u)+"&recur="+encodeURIComponent("RRULE:FREQ=DAILY")+"&dates="+t+"T"+tm+"/"+t+"T"+et}
+function nudges(){if(!pace(YM).cur)return"";let h="";const t=today();
+ if(S.exp.length>5&&(!S.lastBackup||Date.now()-S.lastBackup>2592e6))h+=`<div class="bn">💾 Your last backup was ${bAge()}. <button onclick="TAB='bud';render()">Back up now</button></div>`;
+ if(S.rem.on&&new Date().getDay()===S.rem.wday){const s7=(a,b)=>S.exp.filter(x=>x.d>shift2(t,a)&&x.d<=shift2(t,b)).reduce((s,x)=>s+x.a,0);h+=`<div class="bn">🗓️ Weekly check-in: you spent ${fmt(s7(-7,0))} in the last 7 days (the 7 before: ${fmt(s7(-14,-7))}). Look over your Daily log and fix anything missing.</div>`}
+ const has=new Set([...S.exp,...S.inc].map(x=>x.d));let d=has.has(t)?t:shift2(t,-1),n=0;while(has.has(d)&&n<400){n++;d=shift2(d,-1)}
+ if(n>=2)h+=`<div style="margin-bottom:10px"><span class="chip" style="background:var(--in)">🔥 ${n}-day logging streak</span></div>`;
+ return h}
 document.addEventListener("keydown",e=>{if(e.key==="Enter"&&(e.target.id==="a"||e.target.id==="n"))addExp()});
-render();
+buildPad();autoSnap();lockNow();render();
 </script></body></html>
