@@ -57,7 +57,7 @@ ul.ins{margin:0;padding-left:0;list-style:none}ul.ins li{padding:7px 0;border-bo
 textarea{width:100%;min-height:80px;font-size:12px}
 </style></head><body>
 <div class="w">
-<header><h1>💰 Budget Buddy</h1><div class="mn"><button onclick="mv(-1)" aria-label="Previous month">‹</button><b id="mt"></b><button onclick="mv(1)" aria-label="Next month">›</button></div></header>
+<header><h1>💰 Budget Buddy</h1><select id="cu" onchange="S.cur=this.value;save();render()" aria-label="Currency" style="flex:none"><option value="$">$ Dollar</option><option value="₹">₹ Rupee</option></select><div class="mn"><button onclick="mv(-1)" aria-label="Previous month">‹</button><b id="mt"></b><button onclick="mv(1)" aria-label="Next month">›</button></div></header>
 <section class="card">
 <div class="row"><input id="a" type="number" inputmode="decimal" placeholder="Amount" min="0" step="0.01" aria-label="Amount"><input id="n" placeholder="What was it? e.g. Uber, Netflix, lunch" oninput="hintCat()" aria-label="Description"></div>
 <div class="row"><select id="ty" onchange="tyChg()" aria-label="Type"><option value="out">➖ Expense</option><option value="in">➕ Money in</option></select><select id="c" onchange="CM=1" aria-label="Category"></select><input id="d" type="date" aria-label="Date"><label class="ck"><input type="checkbox" id="rp">Repeat monthly</label><button id="go" class="pri" onclick="addExp()">Add expense</button></div>
@@ -81,7 +81,7 @@ const today=()=>{const d=new Date();return d.getFullYear()+"-"+pad(d.getMonth()+
 const allC=()=>({...CATS,...S.custom}),ic=c=>(allC()[c]||["📌"])[0],col=c=>(allC()[c]||[0,"#64748b"])[1],fixed=c=>(allC()[c]||[0,0,0])[2];
 const dim=ym=>new Date(+ym.slice(0,4),+ym.slice(5),0).getDate();
 const shift=(ym,n)=>{const d=new Date(+ym.slice(0,4),+ym.slice(5)-1+n,1);return d.getFullYear()+"-"+pad(d.getMonth()+1)};
-const fmt=n=>(n<0?"-":"")+S.cur+Math.round(Math.abs(n)).toLocaleString();
+const fmt=n=>(n<0?"-":"")+S.cur+Math.round(Math.abs(n)).toLocaleString(S.cur==="₹"?"en-IN":"en-US");
 const mname=ym=>new Date(+ym.slice(0,4),+ym.slice(5)-1,1).toLocaleDateString(undefined,{month:"long",year:"numeric"});
 const dname=d=>new Date(d+"T00:00:00").toLocaleDateString(undefined,{weekday:"short",month:"short",day:"numeric"});
 const wk=d=>{const x=new Date(d+"T00:00:00");x.setDate(x.getDate()-(x.getDay()+6)%7);return x.getFullYear()+"-"+pad(x.getMonth()+1)+"-"+pad(x.getDate())};
@@ -157,7 +157,7 @@ function addCat(){const n=$("#cn").value.replace(/[<>"'&]/g,"").trim();if(!n||al
 function delRec(id){S.rec=S.rec.filter(r=>r.id!==id);save();render()}
 let CL=[];
 function bud(){const{by}=stats(YM),C=allC();CL=Object.keys(C);
- let h=`<div class="card"><div class="row"><label class="mu">Expected monthly income (for suggestions)</label><input type="number" value="${S.income||""}" placeholder="0" onchange="setInc(this.value)" aria-label="Monthly income"><select onchange="S.cur=this.value;save();render()" aria-label="Currency">${["$","₹","€","£","¥"].map(c=>`<option${S.cur===c?" selected":""}>${c}</option>`).join("")}</select><button onclick="suggestBudgets()">✨ Suggest budgets</button></div><div class="mu">Set a monthly cap per category. Bars turn amber at 80% and red when you go over.</div></div><div class="card"><h2>Caps for ${mname(YM)}</h2>`;
+ let h=`<div class="card"><div class="row"><label class="mu">Expected monthly income (for suggestions)</label><input type="number" value="${S.income||""}" placeholder="0" onchange="setInc(this.value)" aria-label="Monthly income"><button onclick="suggestBudgets()">✨ Suggest budgets</button></div><div class="mu">Set a monthly cap per category. Bars turn amber at 80% and red when you go over.</div></div><div class="card"><h2>Caps for ${mname(YM)}</h2>`;
  h+=CL.map((c,i)=>{const cap=+S.budgets[c]||0,sp=by[c]||0,s=st(sp,cap),pc=Math.min(100,cap?sp/cap*100:0);
   return`<div class="br ${s}"><div class="t1"><span>${ic(c)} ${esc(c)}${fixed(c)?' <small class="mu">fixed</small>':""}</span><input type="number" min="0" value="${cap||""}" placeholder="No cap" onchange="setCap(${i},this.value)" aria-label="${esc(c)} cap"></div>${cap?`<div class="pb"><div style="width:${pc}%"></div></div><small><span class="st">${s==="rd"?"Over by "+fmt(sp-cap):s==="wa"?"Close to the limit":"On track"}</span> · ${fmt(sp)} of ${fmt(cap)}</small>`:`<small class="mu">${fmt(sp)} spent</small>`}</div>`}).join("")+`</div>`;
  h+=`<div class="card"><h2>Add your own category</h2><div class="row"><input id="ce" placeholder="Emoji" style="max-width:90px" aria-label="Emoji"><input id="cn" placeholder="Name, e.g. Pets" aria-label="Category name"><button onclick="addCat()">Add category</button></div></div>`;
@@ -184,7 +184,7 @@ function rs(m,txt){try{const o=parseB(txt||$("#io").value);snap("Before a restor
  if(m){const ids=new Set([...S.exp,...S.inc,...S.rec].map(x=>x.id));["exp","inc","rec"].forEach(k=>o[k].forEach(x=>{if(!ids.has(x.id))S[k].push(x)}));Object.assign(S.applied,o.applied||{});Object.assign(S.learn,o.learn||{});Object.assign(S.custom,o.custom||{});for(const c in o.budgets||{})if(!(c in S.budgets))S.budgets[c]=o.budgets[c]}
  else{const pin=S.pin,rem=S.rem;S=o;S.pin=pin;S.rem=S.rem||rem;S.cur=S.cur||"$";S.budgets=S.budgets||{};S.learn=S.learn||{};S.applied=S.applied||{};S.custom=S.custom||{}}
  save();toast(m?"Merged. Nothing was deleted.":"Backup restored");render()}catch(e){toast("That doesn’t look like a Budget Buddy backup")}}
-function render(){applyRec();$("#mt").textContent=mname(YM);fillCats();
+function render(){if(S.cur!=="₹")S.cur="$";$("#cu").value=S.cur;applyRec();$("#mt").textContent=mname(YM);fillCats();
  $("#tabs").innerHTML=[["dash","📊 Overview"],["log","🧾 Daily log"],["bud","🎯 Budgets"]].map(([k,l])=>`<button class="${TAB===k?"on":""}" onclick="TAB='${k}';render()">${l}</button>`).join("");
  $("#v").innerHTML=TAB==="dash"?dash():TAB==="log"?log():bud()}
 let PIN="",FAIL=0,LOCKED=false,LOCKUNTIL=0,HID=0;
